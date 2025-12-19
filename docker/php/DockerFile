@@ -1,0 +1,25 @@
+FROM php:8.4-apache
+
+# Apache modules
+RUN a2enmod rewrite headers ssl http2
+
+# System deps + PHP extensions
+RUN apt-get update && apt-get install -y \
+    libicu-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    unzip zip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install \
+        mysqli \
+        pdo \
+        pdo_mysql \
+        intl \
+        zip \
+        gd \
+        opcache \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /var/www
